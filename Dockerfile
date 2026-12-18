@@ -12,7 +12,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npx prisma generate
-RUN npm run build
+# Valores temporales solo para la validación del esquema durante la compilación.
+RUN DATABASE_URL="postgresql://localhost:5432/build" AUTH_SECRET="$(node -p "require('crypto').randomBytes(32).toString('hex')")" npm run build
 
 FROM base AS runner
 ENV NODE_ENV=production

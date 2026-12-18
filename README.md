@@ -9,6 +9,8 @@ Una aplicación para registrar hábitos y consultar el progreso semanal. Puedes 
 3. En **Hoy**, marca la actividad o introduce la cantidad.
 4. Consulta el calendario y el progreso semanal para ver los días que has cumplido el objetivo.
 
+![Progreso semanal de un hábito de lectura con datos de prueba](docs/progreso.png)
+
 ## Desarrollo local
 
 El proyecto utiliza Next.js 16, TypeScript, Tailwind CSS, Prisma y PostgreSQL. Necesitas Node.js 24, npm 11 y PostgreSQL 16. Para la base de datos de ejemplo puedes usar Docker Compose.
@@ -58,6 +60,8 @@ Abre [la aplicación](http://localhost:3000). Para detenerla, pulsa Ctrl+C y eje
 | `prisma/` | Esquema de datos y migraciones |
 
 ## Contenedor de la aplicación
+
+Para construir la imagen en local, ejecuta `docker build -t habitustrack .`. La compilación utiliza valores temporales para validar la configuración. Al iniciar el contenedor proporciona tus propias variables `DATABASE_URL`, `AUTH_SECRET` y `APP_URL`.
 
 El contenedor ejecuta `prisma generate` y `prisma db push` antes de iniciar Next.js. Revisa los cambios de esquema antes de conectarlo a una base de datos existente. Desde un contenedor, el servicio PostgreSQL de Compose está en `db`, no en `localhost`.
 
