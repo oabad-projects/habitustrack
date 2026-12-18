@@ -1,172 +1,64 @@
-# Habits App
+# Habitustrack
 
-MVP de una app web de hábitos construida con `Next.js App Router`, `TypeScript`, `Prisma`, `PostgreSQL`, `Tailwind CSS` y `Docker`.
+Una aplicación para registrar hábitos y consultar el progreso semanal. Puedes marcar una tarea como hecha o anotar una cantidad, por ejemplo, los minutos que has leído cada día.
 
-## Qué incluye
+## Primer recorrido
 
-- Registro, login y logout con email y contraseña
-- Protección de rutas privadas
-- CRUD completo de hábitos
-- Hábitos tipo `check` y `number`
-- Frecuencia diaria o por días concretos de la semana
-- Pantalla principal `Hoy` para registrar el progreso diario
-- Vista de progreso semanal con cumplimiento y racha básica
-- Configuración lista para Docker y despliegue en Coolify
+1. Crea una cuenta y añade un hábito desde **Hábitos**.
+2. Elige si quieres registrarlo todos los días o solo algunos días de la semana.
+3. En **Hoy**, marca la actividad o introduce la cantidad.
+4. Consulta el calendario y el progreso semanal para ver los días que has cumplido el objetivo.
 
-## Stack
+## Desarrollo local
 
-- `Next.js 16` con App Router
-- `TypeScript`
-- `PostgreSQL`
-- `Prisma ORM`
-- Auth propia con cookie `httpOnly` firmada
-- `Tailwind CSS 4`
-- `Docker`
-
-## Estructura principal
-
-- `src/app/`: rutas públicas y privadas
-- `src/components/`: formularios, layout y componentes de hábitos/progreso
-- `src/actions/`: server actions para auth, hábitos y registros diarios
-- `src/lib/`: Prisma, auth, validaciones y utilidades
-- `prisma/`: esquema de base de datos
-- `docker/`: arranque de contenedor
-
-## Requisitos
-
-- `Node.js 24+`
-- `npm 11+`
-- `PostgreSQL 16+`
-
-## Variables de entorno
-
-Copia `.env.example` a `.env` y ajusta:
-
-```env
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/habits_app?schema=public"
-AUTH_SECRET="change-this-to-a-long-random-secret-with-at-least-32-characters"
-APP_URL="http://localhost:3000"
-```
-
-Notas:
-
-- `AUTH_SECRET` debe ser largo, aleatorio y distinto en producción.
-- En Coolify, `APP_URL` debe apuntar al dominio final.
-
-## Instalación local
-
-1. Instala dependencias:
+El proyecto utiliza Next.js 16, TypeScript, Tailwind CSS, Prisma y PostgreSQL. Necesitas Node.js 24, npm 11 y PostgreSQL 16. Para la base de datos de ejemplo puedes usar Docker Compose.
 
 ```bash
-npm install
+git clone https://github.com/oabad-projects/habitustrack.git
+cd habitustrack
+npm ci
 ```
 
-2. Crea tu `.env` a partir del ejemplo.
-
-3. Arranca PostgreSQL.
-
-Opción rápida con Docker Compose:
+Crea un archivo `.env` privado en la raíz del proyecto. Si usas la base de datos local de Compose, puedes generar el archivo con estos comandos en una terminal con OpenSSL.
 
 ```bash
-cp .env.example .env
+(
+  set -eC
+  umask 077
+  secret=$(openssl rand -hex 32)
+  printf '%s\n' 'DATABASE_URL="postgresql://postgres:postgres@localhost:5432/habits_app?schema=public"' "AUTH_SECRET=$secret" 'APP_URL="http://localhost:3000"' > .env
+)
+```
+
+Si ya tienes un archivo `.env`, revisa sus valores antes de continuar. Usa una base de datos vacía de desarrollo. El servicio local de ejemplo publica el puerto 5432 y utiliza valores de prueba.
+
+```bash
 docker compose up -d db
+docker compose exec db pg_isready -U postgres
 ```
 
-4. Genera el cliente Prisma y aplica el esquema:
+Cuando PostgreSQL acepte conexiones, genera el cliente y sincroniza el esquema local.
 
 ```bash
 npm run prisma:generate
 npm run prisma:push
-```
-
-5. Ejecuta el proyecto:
-
-```bash
 npm run dev
 ```
 
-La app quedará en `http://localhost:3000`.
+Abre [la aplicación](http://localhost:3000). Para detenerla, pulsa Ctrl+C y ejecuta `docker compose stop db`.
 
-## Prisma
+## Estructura
 
-Comandos útiles:
+| Directorio | Contenido |
+|---|---|
+| `src/app/` | Páginas, rutas e interfaces por idioma |
+| `src/components/` | Formularios, navegación y registro de hábitos |
+| `src/actions/` | Acciones de autenticación y gestión de hábitos |
+| `src/lib/` | Sesiones, fechas, traducciones y acceso a datos |
+| `prisma/` | Esquema de datos y migraciones |
 
-```bash
-npm run prisma:generate
-npm run prisma:push
-npx prisma studio
-```
+## Contenedor de la aplicación
 
-Modelos principales:
+El contenedor ejecuta `prisma generate` y `prisma db push` antes de iniciar Next.js. Revisa los cambios de esquema antes de conectarlo a una base de datos existente. Desde un contenedor, el servicio PostgreSQL de Compose está en `db`, no en `localhost`.
 
-- `User`
-- `Habit`
-- `HabitEntry`
-
-## Desarrollo
-
-- Landing pública en `/`
-- Login en `/login`
-- Registro en `/register`
-- Panel principal en `/today`
-- Gestión de hábitos en `/habits`
-- Crear hábito en `/habits/new`
-- Editar hábito en `/habits/[id]/edit`
-- Progreso en `/progress`
-
-## Producción
-
-Build local:
-
-```bash
-npm run build
-npm run start
-```
-
-## Docker
-
-Construcción:
-
-```bash
-docker build -t habits-app .
-```
-
-Ejecución:
-
-```bash
-docker run --env-file .env -p 3000:3000 habits-app
-```
-
-El contenedor ejecuta `prisma migrate deploy` al arrancar y luego levanta Next.js en modo producción.
-
-## Deploy en Coolify
-
-Flujo recomendado:
-
-1. Sube este proyecto a un repositorio GitHub.
-2. En Coolify, crea una nueva application desde ese repo usando el `Dockerfile` del root.
-3. Adjunta un servicio PostgreSQL gestionado por Coolify o una base externa.
-4. Define las variables de entorno:
-   - `DATABASE_URL`
-   - `AUTH_SECRET`
-   - `APP_URL`
-5. Expón el puerto `3000`.
-6. Asocia tu dominio o subdominio.
-
-## Estado de la integración con tu Coolify
-
-He localizado en local:
-
-- `COOLIFY_BASE_URL=https://coolify.oabad.com`
-- un `COOLIFY_API_TOKEN`
-- un `COOLIFY_PROJECT_UUID`
-
-Pero la API responde `401 Unauthenticated` con ese token en `GET /api/v1/version`, así que no he podido crear la application remotamente desde este entorno.
-
-## Roadmap breve
-
-- Recuperación de contraseña
-- Filtros por periodos de progreso
-- Notas en registros diarios
-- Objetivos semanales o mensuales
-- Multi-tenant / SaaS features
+Para un despliegue utiliza una base de datos independiente, un secreto de sesión exclusivo de ese entorno y una URL HTTPS en `APP_URL`. Las cookies de sesión en producción requieren una conexión segura.
